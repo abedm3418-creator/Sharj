@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17302A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>شارژ ساختمان</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EDF1E9;
+    --paper-raised:#F5F8F3;
+    --ink:#17302A;
+    --ink-soft:#3E5A52;
+    --rule:#B7C4B3;
+    --rule-strong:#8AA093;
+    --brass:#B8863E;
+    --brass-deep:#8C6428;
+    --wax:#A23B3B;
+    --wax-soft:#F3E2E0;
+    --shadow: 0 6px 18px rgba(23,48,42,0.10);
+    --radius: 14px;
+    font-size: 16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; height:100%;
+    background:
+      linear-gradient(var(--paper) 1px, transparent 1px) 0 0/100% 34px,
+      var(--paper);
+    color:var(--ink);
+    font-family:'Vazirmatn', Tahoma, sans-serif;
+    font-variant-numeric: tabular-nums;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body{ padding-bottom: 90px; }
+  .container{ max-width:520px; margin:0 auto; padding:18px 16px 8px; }
+
+  /* Header / cover */
+  .cover{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 18px; margin-bottom:16px;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    position:relative; overflow:hidden;
+  }
+  .cover::before{
+    content:""; position:absolute; inset:0;
+    background-image: repeating-linear-gradient(135deg, rgba(184,134,62,0.08) 0 2px, transparent 2px 22px);
+  }
+  .cover h1{ font-size:1.28rem; font-weight:800; margin:0; letter-spacing:.2px; }
+  .cover .sub{ font-size:.78rem; color:#BFD1C9; margin-top:4px; }
+  .stamp{
+    width:52px; height:52px; border-radius:50%;
+    border:2px dashed var(--brass);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.4rem; color:var(--brass); flex-shrink:0; z-index:1;
+    background: rgba(184,134,62,0.08);
+  }
+
+  /* Tabs */
+  .tabs{
+    position:fixed; bottom:0; left:0; right:0;
+    background:var(--ink); display:flex;
+    box-shadow: 0 -4px 16px rgba(0,0,0,0.18);
+    padding-bottom: env(safe-area-inset-bottom);
+    z-index:20;
+  }
+  .tab-btn{
+    flex:1; background:none; border:none; color:#8FAA9E;
+    padding:12px 4px 10px; font-family:inherit; font-size:.74rem;
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    cursor:pointer;
+  }
+  .tab-btn .ic{ font-size:1.25rem; }
+  .tab-btn.active{ color:var(--paper); }
+  .tab-btn.active .ic{ color:var(--brass); }
+
+  .view{ display:none; }
+  .view.active{ display:block; animation: fadeIn .18s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;} }
+
+  /* Ledger card */
+  .card{
+    background:var(--paper-raised);
+    border:1px solid var(--rule);
+    border-radius:var(--radius);
+    padding:16px;
+    margin-bottom:14px;
+    box-shadow: var(--shadow);
+  }
+  .card h2{
+    font-size:.95rem; font-weight:700; margin:0 0 12px;
+    padding-bottom:8px; border-bottom:1px dashed var(--rule-strong);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .field{ margin-bottom:12px; }
+  .field label{ display:block; font-size:.78rem; color:var(--ink-soft); margin-bottom:5px; font-weight:500;}
+  .field input[type=text], .field input[type=number]{
+    width:100%; padding:11px 12px; border-radius:10px;
+    border:1px solid var(--rule-strong); background:#fff;
+    font-family:inherit; font-size:.95rem; color:var(--ink);
+  }
+  .field input:focus{ outline:2px solid var(--brass); outline-offset:1px; }
+  .hint{ font-size:.72rem; color:#7A8F86; margin-top:4px; }
+
+  button.primary{
+    width:100%; padding:13px; border:none; border-radius:10px;
+    background:var(--ink); color:var(--paper); font-family:inherit;
+    font-size:.92rem; font-weight:700; cursor:pointer;
+  }
+  button.primary:active{ transform: scale(0.99); }
+  button.secondary{
+    width:100%; padding:12px; border-radius:10px; margin-top:8px;
+    background:transparent; border:1.5px solid var(--brass-deep); color:var(--brass-deep);
+    font-family:inherit; font-size:.88rem; font-weight:700; cursor:pointer;
+  }
+  button.ghost{
+    background:transparent; border:none; color:var(--wax);
+    font-family:inherit; font-size:.8rem; cursor:pointer; padding:6px 8px;
+  }
+  button:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+
+  /* Summary stats */
+  .stats{ display:flex; gap:8px; margin-bottom:14px; }
+  .stat{
+    flex:1; background:var(--ink); color:var(--paper); border-radius:10px;
+    padding:10px 8px; text-align:center;
+  }
+  .stat b{ display:block; font-size:1.02rem; color:var(--brass); font-weight:800; }
+  .stat span{ font-size:.66rem; color:#9FB6AC; }
+
+  /* Ledger rows with dotted leaders */
+  .ledger-row{
+    display:flex; align-items:baseline; gap:6px;
+    padding:9px 0; border-bottom:1px dotted var(--rule-strong);
+    font-size:.9rem;
+  }
+  .ledger-row:last-child{ border-bottom:none; }
+  .ledger-row .name{ white-space:nowrap; font-weight:600; }
+  .ledger-row .people{ font-size:.72rem; color:var(--ink-soft); white-space:nowrap;}
+  .ledger-row .leader{ flex:1; border-bottom:1px dotted var(--rule-strong); margin-bottom:4px; min-width:10px;}
+  .ledger-row .amount{ white-space:nowrap; font-weight:700; color:var(--brass-deep); }
+  .ledger-total{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:10px; padding-top:12px; border-top:2px solid var(--ink);
+    font-weight:800; font-size:1rem;
+  }
+  .ledger-total .amount{ color:var(--wax); font-size:1.08rem; }
+
+  /* Unit settings rows */
+  .unit-edit-row{
+    display:flex; gap:8px; align-items:center; margin-bottom:8px;
+  }
+  .unit-edit-row input[type=text]{ flex:2; }
+  .unit-edit-row input[type=number]{ flex:1; }
+  .unit-edit-row .rm{
+    background:var(--wax-soft); color:var(--wax); border:none; border-radius:8px;
+    width:38px; height:38px; font-size:1rem; flex-shrink:0; cursor:pointer;
+  }
+
+  /* History list */
+  .hist-item{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:13px 14px; background:var(--paper-raised); border:1px solid var(--rule);
+    border-radius:12px; margin-bottom:10px; cursor:pointer; box-shadow: var(--shadow);
+  }
+  .hist-item .m{ font-weight:700; font-size:.92rem; }
+  .hist-item .d{ font-size:.7rem; color:var(--ink-soft); margin-top:2px; }
+  .hist-item .t{ font-weight:800; color:var(--brass-deep); font-size:.9rem; }
+  .empty{
+    text-align:center; padding:40px 20px; color:var(--ink-soft); font-size:.88rem;
+  }
+  .empty .ic{ font-size:2rem; display:block; margin-bottom:10px; }
+
+  .toast{
+    position:fixed; bottom:96px; left:50%; transform:translateX(-50%) translateY(10px);
+    background:var(--ink); color:var(--paper); padding:10px 18px; border-radius:30px;
+    font-size:.82rem; opacity:0; pointer-events:none; transition:.25s; z-index:50;
+    box-shadow:var(--shadow); white-space:nowrap;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* Setup wizard */
+  .setup-wrap{ min-height:100vh; display:flex; flex-direction:column; justify-content:center; padding:24px 18px; }
+  .setup-card{ max-width:480px; margin:0 auto; width:100%; }
+  .setup-card .icon-big{ font-size:2.4rem; text-align:center; margin-bottom:6px; }
+  .setup-card h1{ text-align:center; font-size:1.15rem; margin:0 0 4px; }
+  .setup-card p.desc{ text-align:center; color:var(--ink-soft); font-size:.82rem; margin:0 0 20px; }
+  #unitRowsSetup{ max-height:46vh; overflow-y:auto; padding-left:2px; margin-bottom:10px;}
+
+  .backlink{ display:inline-block; margin-bottom:10px; color:var(--ink-soft); font-size:.8rem; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<!-- SETUP WIZARD -->
+<div class="setup-wrap" id="setupWrap">
+  <div class="setup-card card">
+    <div class="icon-big">🏢</div>
+    <h1>راه‌اندازی اولیه دفتر شارژ</h1>
+    <p class="desc">تعداد واحدهای ساختمان و نام و تعداد نفرات هر واحد رو یک‌بار وارد کن. این اطلاعات ذخیره می‌مونه و هر ماه فقط مبلغ متغیر رو وارد می‌کنی.</p>
+
+    <div id="stepCount">
+      <div class="field">
+        <label>تعداد کل واحدهای ساختمان</label>
+        <input type="number" id="unitCountInput" min="1" max="200" placeholder="مثلاً 10" inputmode="numeric">
+      </div>
+      <button class="primary" onclick="generateSetupRows()">ایجاد لیست واحدها</button>
+    </div>
+
+    <div id="stepUnits" style="display:none; margin-top:14px;">
+      <div id="unitRowsSetup"></div>
+      <div class="hint" id="setupPeopleTotal" style="margin-bottom:10px;"></div>
+      <button class="primary" onclick="saveSetup()">ذخیره و شروع</button>
+      <button class="secondary" onclick="document.getElementById('stepCount').style.display='block';document.getElementById('stepUnits').style.display='none';">بازگشت</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" style="display:none;">
+  <div class="container">
+
+    <div class="cover">
+      <div>
+        <h1>دفتر شارژ ساختمان</h1>
+        <div class="sub" id="coverSub">—</div>
+      </div>
+      <div class="stamp">🏢</div>
+    </div>
+
+    <!-- VIEW: CALCULATE -->
+    <div class="view active" id="view-calc">
+      <div class="card">
+        <h2>محاسبه شارژ این ماه</h2>
+        <div class="field">
+          <label>عنوان این دوره (مثلاً مهر ۱۴۰۳)</label>
+          <input type="text" id="monthLabel" placeholder="مهر ۱۴۰۳">
+        </div>
+        <div class="field">
+          <label>مبلغ متغیر این ماه (تومان)</label>
+          <input type="number" id="variableAmount" placeholder="مثلاً 3000000" inputmode="numeric">
+          <div class="hint">هزینه‌های مصرفی مثل آب، برق مشاعات، نظافت، تعمیرات و... که بر اساس نفرات تقسیم می‌شود.</div>
+        </div>
+        <div class="field">
+          <label>مبلغ ثابت هر واحد (تومان)</label>
+          <input type="number" id="fixedAmount" inputmode="numeric">
+          <div class="hint">مبلغی که مستقل از تعداد نفرات، به همه واحدها یکسان اضافه می‌شود.</div>
+        </div>
+        <button class="primary" onclick="calculate()">محاسبه شارژ واحدها</button>
+      </div>
+
+      <div class="card" id="resultCard" style="display:none;">
+        <h2>نتیجه محاسبه <span id="resultMonthTag" style="font-weight:400;font-size:.75rem;color:var(--ink-soft);"></span></h2>
+        <div class="stats">
+          <div class="stat"><b id="statPeople">۰</b><span>کل نفرات</span></div>
+          <div class="stat"><b id="statPerPerson">۰</b><span>سهم هر نفر (متغیر)</span></div>
+          <div class="stat"><b id="statTotal">۰</b><span>جمع کل شارژ</span></div>
+        </div>
+        <div id="ledgerList"></div>
+        <div class="ledger-total">
+          <span>جمع کل دریافتی</span>
+          <span class="amount" id="grandTotal">۰ تومان</span>
+        </div>
+        <button class="primary" onclick="copyResult()">📋 کپی برای واتساپ / تلگرام</button>
+        <button class="secondary" onclick="saveToHistory()">💾 ذخیره در تاریخچه</button>
+      </div>
+    </div>
+
+    <!-- VIEW: HISTORY -->
+    <div class="view" id="view-history">
+      <div class="card">
+        <h2>تاریخچه شارژهای قبلی</h2>
+        <div id="historyList"></div>
+      </div>
+    </div>
+
+    <!-- VIEW: HISTORY DETAIL -->
+    <div class="view" id="view-history-detail">
+      <span class="backlink" onclick="showView('view-history')">‹ بازگشت به تاریخچه</span>
+      <div class="card">
+        <h2 id="histDetailTitle">—</h2>
+        <div class="stats">
+          <div class="stat"><b id="hStatPeople">۰</b><span>کل نفرات</span></div>
+          <div class="stat"><b id="hStatPerPerson">۰</b><span>سهم هر نفر</span></div>
+          <div class="stat"><b id="hStatTotal">۰</b><span>جمع کل</span></div>
+        </div>
+        <div id="histLedgerList"></div>
+        <div class="ledger-total">
+          <span>جمع کل دریافتی</span>
+          <span class="amount" id="histGrandTotal">۰ تومان</span>
+        </div>
+        <button class="primary" onclick="copyHistoryDetail()">📋 کپی متن</button>
+        <button class="ghost" onclick="deleteHistoryEntry()" style="width:100%;margin-top:6px;">حذف این رکورد از تاریخچه</button>
+      </div>
+    </div>
+
+    <!-- VIEW: UNITS SETTINGS -->
+    <div class="view" id="view-units">
+      <div class="card">
+        <h2>واحدهای ساختمان</h2>
+        <div id="unitRowsSettings"></div>
+        <div class="hint" id="settingsPeopleTotal" style="margin:8px 0 12px;"></div>
+        <button class="secondary" onclick="addUnitRow('unitRowsSettings')">➕ افزودن واحد</button>
+        <button class="primary" style="margin-top:10px;" onclick="saveUnitsFromSettings()">ذخیره تغییرات</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-view="view-calc" onclick="switchTab('view-calc', this)">
+      <span class="ic">🧮</span> محاسبه
+    </button>
+    <button class="tab-btn" data-view="view-history" onclick="switchTab('view-history', this)">
+      <span class="ic">📜</span> تاریخچه
+    </button>
+    <button class="tab-btn" data-view="view-units" onclick="switchTab('view-units', this)">
+      <span class="ic">🏠</span> واحدها
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const K_UNITS = 'sakhteman_units_v1';
+const K_FIXED = 'sakhteman_fixed_v1';
+const K_HISTORY = 'sakhteman_history_v1';
+
+let currentResult = null;      // last live calculation
+let currentHistoryId = null;   // id being viewed in detail
+
+function loadUnits(){ try{ return JSON.parse(localStorage.getItem(K_UNITS)) || []; }catch(e){ return []; } }
+function saveUnits(units){ localStorage.setItem(K_UNITS, JSON.stringify(units)); }
+function loadFixed(){ const v = localStorage.getItem(K_FIXED); return v ? Number(v) : 650000; }
+function saveFixed(v){ localStorage.setItem(K_FIXED, String(v)); }
+function loadHistory(){ try{ return JSON.parse(localStorage.getItem(K_HISTORY)) || []; }catch(e){ return []; } }
+function saveHistory(h){ localStorage.setItem(K_HISTORY, JSON.stringify(h)); }
+
+function fmt(n){
+  n = Math.round(n || 0);
+  return n.toLocaleString('fa-IR');
+}
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(()=> t.classList.remove('show'), 2200);
+}
+
+/* ---------------- SETUP WIZARD ---------------- */
+function generateSetupRows(){
+  const n = parseInt(document.getElementById('unitCountInput').value, 10);
+  if(!n || n < 1){ toast('تعداد واحد رو درست وارد کن'); return; }
+  const wrap = document.getElementById('unitRowsSetup');
+  wrap.innerHTML = '';
+  for(let i=1;i<=n;i++){
+    addUnitRow('unitRowsSetup', 'واحد ' + i.toLocaleString('fa-IR'), 1);
+  }
+  document.getElementById('stepCount').style.display = 'none';
+  document.getElementById('stepUnits').style.display = 'block';
+  updateSetupPeopleTotal();
+}
+
+function addUnitRow(containerId, name, people){
+  const wrap = document.getElementById(containerId);
+  const row = document.createElement('div');
+  row.className = 'unit-edit-row';
+  row.innerHTML = `
+    <input type="text" class="u-name" placeholder="نام واحد" value="${name ? escapeHtml(name) : ''}">
+    <input type="number" class="u-people" placeholder="نفرات" min="0" inputmode="numeric" value="${people != null ? people : ''}">
+    <button class="rm" onclick="this.parentElement.remove(); updateAllTotals();">✕</button>
+  `;
+  row.querySelector('.u-people').addEventListener('input', updateAllTotals);
+  wrap.appendChild(row);
+  updateAllTotals();
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function updateAllTotals(){ updateSetupPeopleTotal(); updateSettingsPeopleTotal(); }
+
+function updateSetupPeopleTotal(){
+  const el = document.getElementById('setupPeopleTotal');
+  if(!el) return;
+  const rows = document.querySelectorAll('#unitRowsSetup .unit-edit-row');
+  let total = 0;
+  rows.forEach(r => total += (parseInt(r.querySelector('.u-people').value,10) || 0));
+  el.textContent = 'مجموع نفرات وارد شده: ' + fmt(total) + ' نفر';
+}
+function updateSettingsPeopleTotal(){
+  const el = document.getElementById('settingsPeopleTotal');
+  if(!el) return;
+  const rows = document.querySelectorAll('#unitRowsSettings .unit-edit-row');
+  let total = 0;
+  rows.forEach(r => total += (parseInt(r.querySelector('.u-people').value,10) || 0));
+  el.textContent = 'مجموع نفرات: ' + fmt(total) + ' نفر';
+}
+
+function collectRows(containerId){
+  const rows = document.querySelectorAll('#' + containerId + ' .unit-edit-row');
+  const units = [];
+  rows.forEach((r, idx) => {
+    const name = r.querySelector('.u-name').value.trim() || ('واحد ' + (idx+1));
+    const people = parseInt(r.querySelector('.u-people').value, 10) || 0;
+    units.push({ id: 'u' + idx + '_' + Date.now() + Math.random().toString(36).slice(2,6), name, people });
+  });
+  return units;
+}
+
+function saveSetup(){
+  const units = collectRows('unitRowsSetup');
+  if(units.length === 0){ toast('حداقل یک واحد لازم است'); return; }
+  saveUnits(units);
+  saveFixed(650000);
+  document.getElementById('setupWrap').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'block';
+  initMainApp();
+  toast('واحدها ذخیره شد ✅');
+}
+
+/* ---------------- MAIN APP INIT ---------------- */
+function initMainApp(){
+  const units = loadUnits();
+  const totalPeople = units.reduce((s,u)=> s + (u.people||0), 0);
+  document.getElementById('coverSub').textContent = units.length.toLocaleString('fa-IR') + ' واحد · ' + totalPeople.toLocaleString('fa-IR') + ' نفر';
+  document.getElementById('fixedAmount').value = loadFixed();
+  renderUnitsSettings();
+  renderHistoryList();
+}
+
+/* ---------------- TABS ---------------- */
+function switchTab(viewId, btn){
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  showView(viewId);
+}
+function showView(viewId){
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(viewId).classList.add('active');
+  if(viewId === 'view-history') renderHistoryList();
+  if(viewId === 'view-units') renderUnitsSettings();
+  // keep tab bar highlight in sync when navigating programmatically (e.g. back from detail)
+  document.querySelectorAll('.tab-btn').forEach(b=>{
+    b.classList.toggle('active', b.dataset.view === viewId);
+  });
+}
+
+/* ---------------- CALCULATE ---------------- */
+function calculate(){
+  const units = loadUnits();
+  if(units.length === 0){ toast('اول از تب «واحدها» اطلاعات واحدها را وارد کن'); return; }
+  const monthLabel = document.getElementById('monthLabel').value.trim();
+  const variable = Number(document.getElementById('variableAmount').value) || 0;
+  const fixed = Number(document.getElementById('fixedAmount').value) || 0;
+  const totalPeople = units.reduce((s,u)=> s + (u.people||0), 0);
+
+  if(!monthLabel){ toast('عنوان این دوره را وارد کن'); return; }
+  if(totalPeople <= 0){ toast('مجموع نفرات واحدها صفر است؛ از تب «واحدها» اصلاح کن'); return; }
+
+  saveFixed(fixed);
+  const perPerson = variable / totalPeople;
+
+  const rows = units.map(u => {
+    const amount = perPerson * (u.people||0) + fixed;
+    return { id: u.id, name: u.name, people: u.people||0, amount };
+  });
+  const grandTotal = rows.reduce((s,r)=> s + r.amount, 0);
+
+  currentResult = { monthLabel, variable, fixed, totalPeople, perPerson, rows, grandTotal, dateISO: new Date().toISOString() };
+  renderResult(currentResult, 'resultMonthTag', 'statPeople', 'statPerPerson', 'statTotal', 'ledgerList', 'grandTotal');
+  document.getElementById('resultCard').style.display = 'block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function renderResult(res, tagId, sp, sperp, st, listId, gtId){
+  document.getElementById(tagId).textContent = '· ' + res.monthLabel;
+  document.getElementById(sp).textContent = fmt(res.totalPeople);
+  document.getElementById(sperp).textContent = fmt(res.perPerson) + ' ت';
+  document.getElementById(st).textContent = fmt(res.grandTotal) + ' ت';
+  const list = document.getElementById(listId);
+  list.innerHTML = '';
+  res.rows.forEach(r => {
+    const row = document.createElement('div');
+    row.className = 'ledger-row';
+    row.innerHTML = `
+      <span class="name">${escapeHtml(r.name)}</span>
+      <span class="people">(${fmt(r.people)} نفر)</span>
+      <span class="leader"></span>
+      <span class="amount">${fmt(r.amount)} تومان</span>
+    `;
+    list.appendChild(row);
+  });
+  document.getElementById(gtId).textContent = fmt(res.grandTotal) + ' تومان';
+}
+
+function buildShareText(res){
+  let lines = [];
+  lines.push('🧾 صورت‌حساب شارژ ساختمان');
+  lines.push('📅 دوره: ' + res.monthLabel);
+  lines.push('—————————————');
+  lines.push('هزینه ثابت هر واحد: ' + fmt(res.fixed) + ' تومان');
+  lines.push('هزینه متغیر کل: ' + fmt(res.variable) + ' تومان (' + fmt(res.totalPeople) + ' نفر)');
+  lines.push('سهم هر نفر از هزینه متغیر: ' + fmt(res.perPerson) + ' تومان');
+  lines.push('—————————————');
+  res.rows.forEach(r => {
+    lines.push('▫️ ' + r.name + ' (' + fmt(r.people) + ' نفر): ' + fmt(r.amount) + ' تومان');
+  });
+  lines.push('—————————————');
+  lines.push('💰 جمع کل: ' + fmt(res.grandTotal) + ' تومان');
+  return lines.join('\n');
+}
+
+async function copyText(text){
+  try{
+    await navigator.clipboard.writeText(text);
+    toast('متن کپی شد ✅');
+  }catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    toast('متن کپی شد ✅');
+  }
+}
+function copyResult(){ if(currentResult) copyText(buildShareText(currentResult)); }
+
+function saveToHistory(){
+  if(!currentResult) return;
+  const history = loadHistory();
+  const existingIdx = history.findIndex(h => h.monthLabel === currentResult.monthLabel);
+  const entry = Object.assign({ id: 'h' + Date.now() }, currentResult);
+  if(existingIdx >= 0){
+    entry.id = history[existingIdx].id;
+    history[existingIdx] = entry;
+    toast('رکورد این دوره به‌روزرسانی شد ✅');
+  }else{
+    history.unshift(entry);
+    toast('در تاریخچه ذخیره شد ✅');
+  }
+  saveHistory(history);
+  renderHistoryList();
+}
+
+/* ---------------- HISTORY ---------------- */
+function renderHistoryList(){
+  const wrap = document.getElementById('historyList');
+  const history = loadHistory();
+  if(history.length === 0){
+    wrap.innerHTML = `<div class="empty"><span class="ic">📭</span>هنوز شارژی ذخیره نشده. بعد از محاسبه، دکمه «ذخیره در تاریخچه» را بزن.</div>`;
+    return;
+  }
+  wrap.innerHTML = '';
+  history.forEach(h => {
+    const d = new Date(h.dateISO);
+    const dateStr = d.toLocaleDateString('fa-IR');
+    const item = document.createElement('div');
+    item.className = 'hist-item';
+    item.onclick = () => openHistoryDetail(h.id);
+    item.innerHTML = `
+      <div>
+        <div class="m">${escapeHtml(h.monthLabel)}</div>
+        <div class="d">ثبت شده در ${dateStr}</div>
+      </div>
+      <div class="t">${fmt(h.grandTotal)} ت</div>
+    `;
+    wrap.appendChild(item);
+  });
+}
+
+function openHistoryDetail(id){
+  const history = loadHistory();
+  const h = history.find(x => x.id === id);
+  if(!h) return;
+  currentHistoryId = id;
+  document.getElementById('histDetailTitle').textContent = 'دوره: ' + h.monthLabel;
+  renderResult(h, 'histDetailTitle', 'hStatPeople', 'hStatPerPerson', 'hStatTotal', 'histLedgerList', 'histGrandTotal');
+  document.getElementById('histDetailTitle').textContent = 'دوره: ' + h.monthLabel;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  showView('view-history-detail');
+}
+
+function copyHistoryDetail(){
+  const history = loadHistory();
+  const h = history.find(x => x.id === currentHistoryId);
+  if(h) copyText(buildShareText(h));
+}
+
+function deleteHistoryEntry(){
+  if(!currentHistoryId) return;
+  if(!confirm('این رکورد از تاریخچه حذف شود؟')) return;
+  let history = loadHistory();
+  history = history.filter(x => x.id !== currentHistoryId);
+  saveHistory(history);
+  toast('حذف شد');
+  showView('view-history');
+  document.querySelector('.tab-btn[data-view="view-history"]').classList.add('active');
+}
+
+/* ---------------- UNITS SETTINGS ---------------- */
+function renderUnitsSettings(){
+  const wrap = document.getElementById('unitRowsSettings');
+  wrap.innerHTML = '';
+  const units = loadUnits();
+  units.forEach(u => addUnitRow('unitRowsSettings', u.name, u.people));
+  updateSettingsPeopleTotal();
+}
+
+function saveUnitsFromSettings(){
+  const units = collectRows('unitRowsSettings');
+  if(units.length === 0){ toast('حداقل یک واحد لازم است'); return; }
+  saveUnits(units);
+  const totalPeople = units.reduce((s,u)=> s + (u.people||0), 0);
+  document.getElementById('coverSub').textContent = units.length.toLocaleString('fa-IR') + ' واحد · ' + totalPeople.toLocaleString('fa-IR') + ' نفر';
+  toast('تغییرات واحدها ذخیره شد ✅');
+}
+
+/* ---------------- BOOTSTRAP ---------------- */
+window.addEventListener('load', () => {
+  const units = loadUnits();
+  if(units.length > 0){
+    document.getElementById('setupWrap').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    initMainApp();
+  }else{
+    document.getElementById('setupWrap').style.display = 'flex';
+  }
+
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+});
+</script>
+</body>
+</html>
